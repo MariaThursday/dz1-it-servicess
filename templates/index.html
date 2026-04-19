@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>проект: бд + сайт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        /* карточки */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            border-left: 4px solid #764ba2;
+            padding-left: 15px;
+        }
+        .about-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 10px 20px;
+            margin-top: 15px;
+        }
+        .about-label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        /* форма */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.02);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f5f5f5;
+            color: #667eea;
+        }
+        .badge {
+            background: #4caf50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: inline-block;
+        }
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- карточка: обо мне -->
+        <div class="card">
+            <h1>📁 о проекте</h1>
+            <p>дисциплина: <strong>управление ит-сервисами и контентом</strong></p>
+            <p>дз №1: прототип бд + веб-интерфейс</p>
+            <hr style="margin: 15px 0;">
+            <h2>👩‍💻 обо мне</h2>
+            <div class="about-grid">
+                <span class="about-label">имя:</span><span>Четвергова Мария</span>
+                <span class="about-label">направление:</span><span>Прикладная информатика (НПИ)</span>
+                <span class="about-label">группа:</span><span>НПИбд-02-23</span>
+                <span class="about-label">проект:</span><span>база данных пользователей + сайт</span>
+            </div>
+        </div>
+
+        <!-- карточка: добавить пользователя -->
+        <div class="card">
+            <h2>➕ добавить пользователя</h2>
+            <div class="form-group">
+                <label>имя</label>
+                <input type="text" id="name" placeholder="например: иван">
+            </div>
+            <div class="form-group">
+                <label>возраст</label>
+                <input type="number" id="age" placeholder="например: 25">
+            </div>
+            <button onclick="addUser()">💾 сохранить в бд</button>
+            <div id="message" style="margin-top: 15px;"></div>
+        </div>
+
+        <!-- карточка: список пользователей -->
+        <div class="card">
+            <h2>📋 список пользователей</h2>
+            <div id="users-table">
+                <table>
+                    <thead>
+                        <tr><th>id</th><th>имя</th><th>возраст</th></tr>
+                    </thead>
+                    <tbody id="users-body">
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user[0] }}</td>
+                            <td>{{ user[1] }}</td>
+                            <td>{{ user[2] }} лет</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="footer">
+            🗄️ база данных: sqlite (файл my_database.db)
+        </div>
+    </div>
+
+    <script>
+        function addUser() {
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const messageDiv = document.getElementById('message');
+
+            if (!name || !age) {
+                messageDiv.innerHTML = '<span style="color:red;">❌ заполните оба поля</span>';
+                return;
+            }
+
+            fetch('/add_user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name: name, age: parseInt(age)})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    messageDiv.innerHTML = '<span style="color:green;">✅ пользователь добавлен!</span>';
+                    document.getElementById('name').value = '';
+                    document.getElementById('age').value = '';
+                    updateTable(data.users);
+                } else {
+                    messageDiv.innerHTML = '<span style="color:red;">❌ ошибка: ' + data.error + '</span>';
+                }
+            });
+        }
+
+        function updateTable(users) {
+            const tbody = document.getElementById('users-body');
+            tbody.innerHTML = '';
+            for (let i = 0; i < users.length; i++) {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = users[i][0];
+                row.insertCell(1).innerText = users[i][1];
+                row.insertCell(2).innerText = users[i][2] + ' лет';
+            }
+        }
+    </script>
+</body>
+</html>
